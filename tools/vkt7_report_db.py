@@ -750,7 +750,7 @@ def create_pdf(
 
     title_style = ParagraphStyle(
         "VKTTitle", parent=styles["Title"], fontName=font_name,
-        fontSize=12, leading=12, alignment=TA_CENTER, spaceAfter=5 * mm,
+        fontSize=10, leading=10, alignment=TA_CENTER, spaceAfter=5 * mm,
     )
     header_style = ParagraphStyle(
         "VKTHeader", parent=styles["Normal"], fontName=font_name,
@@ -798,10 +798,10 @@ def create_pdf(
     landscape_width, landscape_height = landscape(A4)
     portrait_width, portrait_height = A4
 
-    left_margin = 8 * mm
-    right_margin = 8 * mm
-    top_margin = 8 * mm
-    bottom_margin = 8 * mm
+    left_margin = 5 * mm
+    right_margin = 5 * mm
+    top_margin = 5 * mm
+    bottom_margin = 5 * mm
 
     landscape_frame = Frame(
         left_margin,
@@ -1099,6 +1099,7 @@ def create_pdf(
             paragraph("Дата", header_style),
             paragraph(f"Vхвс, {v_unit}", header_style),
             paragraph(f"Накоплено Vхвс, {v_unit}", header_style),
+            paragraph(f"Vгвс, {v_unit}", header_style),
             paragraph(f"Период нормальной работы, {bnp_unit}", header_style),
         ]
     ]
@@ -1107,13 +1108,15 @@ def create_pdf(
     for current_date in all_dates:
         row = rows_by_date[current_date]
         v3 = value_from_record(row, REPORT_ELEMENTS["TV2"]["V3"], active_elements)
+        v1 = value_from_record(row, REPORT_ELEMENTS["TV2"]["V1"], active_elements)
         bnp = value_from_record(row, REPORT_ELEMENTS["TV2"]["BNP"], active_elements)
         cumulative = cumulative_v3.get(current_date)
-        cold_rows.append([v3, cumulative, bnp])
+        cold_rows.append([v3, cumulative, v1, bnp])
         cold_table_data.append([
             paragraph(current_date.strftime("%d.%m.%Y"), cell_style),
             paragraph(format_number(v3, tv2_v3_dec), cell_style),
             paragraph(format_number(cumulative, tv2_v3_dec), cell_style),
+            paragraph(format_number(v1, tv2_v1_dec), cell_style),
             paragraph(format_number(bnp, tv2_bnp_dec), cell_style),
         ])
 
@@ -1121,12 +1124,13 @@ def create_pdf(
         paragraph("<b>Итого</b>", total_style),
         paragraph(f"<b>{format_number(sum_values(r[0] for r in cold_rows), tv2_v3_dec)}</b>", total_style),
         "",
-        paragraph(f"<b>{format_number(sum_values(r[2] for r in cold_rows), tv2_bnp_dec)}</b>", total_style),
+        paragraph(f"<b>{format_number(sum_values(r[2] for r in cold_rows), tv2_v1_dec)}</b>", total_style),
+        paragraph(f"<b>{format_number(sum_values(r[3] for r in cold_rows), tv2_bnp_dec)}</b>", total_style),
     ]
     cold_table_data.append(cold_total_row)
     cold_total_row_index = len(cold_table_data) - 1
 
-    cold_table = Table(cold_table_data, colWidths=[35 * mm, 35 * mm, 45 * mm, 35 * mm], repeatRows=1, hAlign="CENTER")
+    cold_table = Table(cold_table_data, colWidths=[35 * mm, 35 * mm, 45 * mm, 35 * mm, 35 * mm], repeatRows=1, hAlign="CENTER")
     cold_table.setStyle(TableStyle([
         ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -1134,7 +1138,7 @@ def create_pdf(
         ("BACKGROUND", (0, 0), (-1, 1), colors.lightgrey),
         ("BACKGROUND", (0, -1), (-1, -1), colors.lightgrey),
         ("FONTNAME", (0, 0), (-1, -1), font_name),
-        ("SPAN", (0, 0), (3, 0)),
+        ("SPAN", (0, 0), (4, 0)),
         ("LINEABOVE", (0, cold_total_row_index), (-1, cold_total_row_index), 1.0, colors.black),
         ("TOPPADDING", (0, 0), (-1, 0), 5),
         ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
